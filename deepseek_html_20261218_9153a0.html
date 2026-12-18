@@ -1,0 +1,2004 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>De 0 a AI — Guía completa de IA desde cero</title>
+<meta name="description" content="Guía completa de IA: nichonauta, midudev, Hugging Face, Ollama, llama.cpp, Google AI Studio, agentes, MCP, Skills, prompts, Qwen y GLM.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ============ RESET ============ */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg: #06060a;
+  --bg-2: #0a0a14;
+  --surface: #0f0f1c;
+  --surface-2: #15152a;
+  --surface-3: #1c1c34;
+  --border: #1e1e30;
+  --border-2: #2a2a44;
+  --border-hover: #3a3a5a;
+
+  --text: #f2f2fa;
+  --text-2: #a2a2c0;
+  --text-3: #6a6a88;
+
+  --accent: #a78bfa;
+  --accent-2: #8b5cf6;
+  --accent-bright: #c4b5fd;
+  --accent-glow: rgba(139, 92, 246, 0.25);
+
+  --cyan: #22d3ee;
+  --pink: #f472b6;
+  --green: #10b981;
+  --yellow: #fbbf24;
+  --red: #ef4444;
+  --orange: #fb923c;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', monospace;
+
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 96px;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Background orbs */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% -10%, rgba(139, 92, 246, 0.18), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 85% 40%, rgba(34, 211, 238, 0.06), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 15% 100%, rgba(244, 114, 182, 0.05), transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+
+::selection { background: var(--accent); color: #fff; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 5px; border: 2px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+/* ============ TYPOGRAPHY ============ */
+h1, h2, h3, h4 { letter-spacing: -0.02em; font-weight: 700; line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -0.03em; }
+h2 { font-size: clamp(1.5rem, 3vw, 1.875rem); }
+h3 { font-size: 1.0625rem; }
+
+.mono { font-family: var(--font-mono); font-size: 0.875em; }
+
+.text-accent { color: var(--accent); }
+.text-cyan { color: var(--cyan); }
+.text-pink { color: var(--pink); }
+.text-green { color: var(--green); }
+.text-yellow { color: var(--yellow); }
+.text-dim { color: var(--text-2); }
+.text-dimmer { color: var(--text-3); }
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 50%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* ============ HEADER ============ */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(6, 6, 10, 0.72);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border-bottom: 1px solid var(--border);
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--cyan) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+  color: #0a0a14;
+  box-shadow: 0 4px 20px -4px var(--accent-glow);
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 4px 20px -4px var(--accent-glow); }
+  50% { box-shadow: 0 4px 30px -2px rgba(139, 92, 246, 0.5); }
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.nav-links a {
+  padding: 8px 14px;
+  border-radius: 8px;
+  color: var(--text-2);
+  transition: all 0.2s var(--ease);
+}
+
+.nav-links a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.menu-toggle {
+  display: none;
+  padding: 8px;
+  color: var(--text);
+  border-radius: 8px;
+}
+
+.menu-toggle:hover { background: var(--surface); }
+
+/* ============ LAYOUT ============ */
+.layout {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  display: flex;
+  gap: 48px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============ SIDEBAR ============ */
+.sidebar {
+  position: sticky;
+  top: 92px;
+  width: 240px;
+  flex-shrink: 0;
+  height: fit-content;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.sidebar-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin-bottom: 12px;
+  padding-left: 12px;
+}
+
+.sidebar-nav {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar-nav a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-2);
+  transition: all 0.15s var(--ease);
+  position: relative;
+  border-left: 2px solid transparent;
+}
+
+.sidebar-nav a:hover {
+  color: var(--text);
+  background: var(--surface);
+}
+
+.sidebar-nav a.active {
+  color: var(--accent-bright);
+  background: rgba(139, 92, 246, 0.08);
+  border-left-color: var(--accent);
+}
+
+/* ============ MAIN ============ */
+.main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ============ HERO ============ */
+.hero {
+  position: relative;
+  padding: 56px 48px;
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(34, 211, 238, 0.04) 50%, rgba(6, 6, 10, 0) 100%);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-bottom: 72px;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15), transparent 40%),
+    radial-gradient(circle at 20% 80%, rgba(34, 211, 238, 0.08), transparent 40%);
+  pointer-events: none;
+}
+
+.hero > * { position: relative; z-index: 1; }
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-bright);
+  margin-bottom: 24px;
+  letter-spacing: 0.02em;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.9); }
+}
+
+.hero h1 {
+  margin-bottom: 20px;
+  max-width: 18ch;
+}
+
+.hero p.lead {
+  font-size: 1.0625rem;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin-bottom: 32px;
+  line-height: 1.65;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 40px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.2s var(--ease);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #fff;
+  box-shadow: 0 8px 24px -8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 32px -8px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.btn-secondary {
+  background: var(--surface-2);
+  border-color: var(--border-2);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background: var(--surface-3);
+  border-color: var(--border-hover);
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+.hero-stats span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-stats span::before {
+  content: '✓';
+  color: var(--green);
+  font-weight: 700;
+}
+
+/* ============ SECTION ============ */
+.section {
+  margin-bottom: 80px;
+  scroll-margin-top: 96px;
+}
+
+.section-header {
+  margin-bottom: 28px;
+}
+
+.section-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.section-header .emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+  filter: drop-shadow(0 4px 12px rgba(139, 92, 246, 0.4));
+}
+
+.section-header .subtitle {
+  color: var(--text-2);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  max-width: 75ch;
+}
+
+.subheading {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  margin: 32px 0 14px;
+}
+
+/* ============ CARDS ============ */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.25s var(--ease);
+}
+
+.card:hover {
+  border-color: var(--border-2);
+  background: var(--surface-2);
+}
+
+.card-title {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.card-body {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.card-body strong { color: var(--text); font-weight: 600; }
+
+.grid { display: grid; gap: 14px; }
+.grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ============ NUMBERED CARD (Roadmap) ============ */
+.phase {
+  display: flex;
+  gap: 16px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.25s var(--ease);
+}
+
+.phase:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px -12px var(--accent-glow);
+}
+
+.phase-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9375rem;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px -4px var(--accent-glow);
+}
+
+.phase-body h3 {
+  color: var(--text);
+  margin-bottom: 6px;
+  font-size: 1rem;
+}
+
+.phase-body p {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+/* ============ VIDEO EMBEDS ============ */
+.video-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.video-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: all 0.3s var(--ease);
+}
+
+.video-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 20px 60px -20px var(--accent-glow);
+}
+
+.video-embed {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+.video-embed iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.video-meta {
+  padding: 20px;
+}
+
+.video-meta h3 {
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.video-meta .channel {
+  font-size: 0.8125rem;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+
+.video-meta p {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.video-badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: var(--accent-bright);
+  margin-bottom: 8px;
+  letter-spacing: 0.02em;
+}
+
+.video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-bright);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  transition: gap 0.2s var(--ease);
+}
+
+.video-link:hover { gap: 10px; }
+
+/* Channel card (sin video específico) */
+.channel-card {
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 200px;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s var(--ease);
+}
+
+.channel-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 20px 60px -20px var(--accent-glow);
+}
+
+.channel-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, var(--accent-glow), transparent 70%);
+  pointer-events: none;
+}
+
+.channel-card > * { position: relative; z-index: 1; }
+
+/* ============ CODE ============ */
+.code-wrap {
+  position: relative;
+  margin: 16px 0;
+}
+
+.code-block {
+  background: #05050a;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  color: #d4d4e8;
+}
+
+.code-block code { white-space: pre; }
+
+.copy-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 6px 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-2);
+  border-radius: 7px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-2);
+  opacity: 0;
+  transition: all 0.2s var(--ease);
+}
+
+.code-wrap:hover .copy-btn { opacity: 1; }
+
+.copy-btn:hover {
+  background: var(--surface-3);
+  color: var(--text);
+  border-color: var(--border-hover);
+}
+
+/* ============ TABLES ============ */
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+thead { background: var(--surface-2); }
+
+th {
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+th.accent-col { color: var(--accent-bright); }
+
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-2);
+  vertical-align: top;
+}
+
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: var(--surface-2); }
+
+td strong { color: var(--text); font-weight: 600; }
+
+/* ============ LISTS ============ */
+.check-list {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.check-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.check-list li::before {
+  content: '▸';
+  color: var(--accent);
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ============ PROMPT CARDS ============ */
+.prompt-card {
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.prompt-card h4 {
+  font-size: 0.875rem;
+  color: var(--accent-bright);
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.prompt-card .desc {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+
+.prompt-card .example {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+
+/* ============ INLINE CODE ============ */
+code:not(pre code) {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  padding: 1px 6px;
+  border-radius: 5px;
+  color: var(--accent-bright);
+}
+
+/* ============ FOOTER ============ */
+.footer {
+  margin-top: 80px;
+  padding-top: 40px;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer p {
+  color: var(--text-3);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  max-width: 60ch;
+  margin: 0 auto;
+}
+
+/* ============ FLOATING BUTTON ============ */
+.fab {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 20px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  box-shadow: 0 16px 40px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+  transition: all 0.25s var(--ease);
+}
+
+.fab:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 20px 50px -10px var(--accent-glow), inset 0 1px 0 rgba(255,255,255,0.15);
+}
+
+.fab:active { transform: scale(0.98); }
+
+.fab-icon {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* ============ MODAL ============ */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal.open { display: flex; }
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 6, 10, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: fadeIn 0.2s var(--ease);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-panel {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 560px;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 40px 100px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.03);
+  animation: modalIn 0.3s var(--ease);
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(20px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal-header {
+  padding: 24px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.modal-header h2 {
+  font-size: 1.375rem;
+  margin-bottom: 4px;
+}
+
+.modal-header p {
+  color: var(--text-2);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-2);
+  font-size: 1.5rem;
+  line-height: 1;
+  flex-shrink: 0;
+  transition: all 0.2s var(--ease);
+}
+
+.modal-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.modal-body {
+  padding: 24px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-2);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-field label .optional {
+  color: var(--text-3);
+  font-weight: 400;
+  font-size: 0.75rem;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-2);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  transition: all 0.15s var(--ease);
+  color-scheme: dark;
+}
+
+.form-field textarea {
+  resize: vertical;
+  min-height: 90px;
+  line-height: 1.55;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+}
+
+.form-field input::placeholder,
+.form-field textarea::placeholder { color: var(--text-3); }
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.modal-actions .row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btn-full { width: 100%; justify-content: center; }
+
+.btn-github {
+  background: linear-gradient(135deg, #24292e 0%, #1a1e22 100%);
+  border: 1px solid #30363d;
+  color: #fff;
+}
+
+.btn-github:hover {
+  border-color: #4a5260;
+  transform: translateY(-1px);
+}
+
+.modal-footer-note {
+  font-size: 0.75rem;
+  color: var(--text-3);
+  line-height: 1.55;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.modal-footer-note code {
+  background: var(--bg-2);
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.9em;
+}
+
+/* ============ REVEAL ANIMATION ============ */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1100px) {
+  .sidebar { display: none; }
+  .layout { gap: 0; }
+}
+
+@media (max-width: 720px) {
+  .layout { padding: 24px 16px 60px; }
+  .header-inner { padding: 0 16px; height: 60px; }
+  .nav-links { display: none; }
+  .menu-toggle { display: block; margin-left: auto; }
+  .nav-links.open {
+    display: flex;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    gap: 4px;
+  }
+  .nav-links.open a { width: 100%; }
+  .hero { padding: 36px 24px; border-radius: var(--radius-lg); margin-bottom: 56px; }
+  .hero h1 { font-size: 2rem; }
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .section { margin-bottom: 56px; }
+  .section-header .emoji { font-size: 1.5rem; }
+  .fab { bottom: 16px; right: 16px; padding: 12px 16px; }
+  .fab span.label { display: none; }
+  .modal-header, .modal-body { padding-left: 20px; padding-right: 20px; }
+}
+
+@media (max-width: 480px) {
+  .phase { padding: 16px; gap: 12px; }
+  .phase-num { width: 34px; height: 34px; font-size: 0.8125rem; }
+  .modal-actions .row { grid-template-columns: 1fr; }
+  .hero-actions { flex-direction: column; }
+  .hero-actions .btn { width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="header">
+  <div class="header-inner">
+    <a href="#hero" class="logo">
+      <div class="logo-mark">AI</div>
+      <span>De 0 a <span class="gradient-text">AI</span></span>
+    </a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menú">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#roadmap">Roadmap</a>
+      <a href="#nichonauta">Nichonauta</a>
+      <a href="#midudev">midudev</a>
+      <a href="#ollama">Ollama</a>
+      <a href="#agentes">Agentes</a>
+      <a href="#mcp">MCP</a>
+      <a href="#prompts">Prompts</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ LAYOUT ============ -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-title">Contenido</div>
+    <ul class="sidebar-nav" id="sidebarNav">
+      <li><a href="#hero">Inicio</a></li>
+      <li><a href="#roadmap">Ruta de Aprendizaje</a></li>
+      <li><a href="#nichonauta">Nichonauta</a></li>
+      <li><a href="#midudev">midudev</a></li>
+      <li><a href="#huggingface">Hugging Face</a></li>
+      <li><a href="#ollama">Modelos Locales</a></li>
+      <li><a href="#llamacpp">llama.cpp / llama-server</a></li>
+      <li><a href="#google-ai-studio">Google AI Studio</a></li>
+      <li><a href="#agentes">Agentes de IA</a></li>
+      <li><a href="#mcp">MCP</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#prompts">Diseño de Prompts</a></li>
+      <li><a href="#modelos-frontera">Qwen y GLM</a></li>
+      <li><a href="#cuantizacion">Cuantización y MoE</a></li>
+    </ul>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- HERO -->
+    <section id="hero" class="hero reveal">
+      <div class="hero-badge">Guía completa · Actualizada diciembre 2026</div>
+      <h1>Empieza en IA desde cero. <span class="gradient-text">Sin humo, con código real.</span></h1>
+      <p class="lead">Desde los fundamentos hasta ejecutar modelos locales en tu máquina, conectar agentes a herramientas reales y entender por qué los modelos modernos se llaman Qwen, GLM o MoE. Todo en una sola web, con los mejores vídeos en español.</p>
+      <div class="hero-actions">
+        <a href="#roadmap" class="btn btn-primary">Ver la ruta de aprendizaje →</a>
+        <a href="#nichonauta" class="btn btn-secondary">Vídeos de nichonauta y midudev</a>
+      </div>
+      <div class="hero-stats">
+        <span>+14 secciones</span>
+        <span>Modelos de dic. 2026</span>
+        <span>Código listo para copiar</span>
+        <span>Vídeos embebidos</span>
+      </div>
+    </section>
+
+    <!-- ROADMAP -->
+    <section id="roadmap" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🧭</span> Ruta de aprendizaje: de 0 a AI en 6 fases</h2>
+        <p class="subtitle">Un orden lógico para no perderte. Cada fase se apoya en la anterior. No saltes directamente a los modelos locales sin entender antes qué es un token y cómo se estructura un prompt.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="phase">
+          <div class="phase-num">1</div>
+          <div class="phase-body">
+            <h3>Fundamentos</h3>
+            <p>Qué es un LLM, tokens, ventana de contexto. Vídeos de midudev sobre Skills, MCPs y SDD. Sin prisa: aquí se construye la base conceptual.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">2</div>
+          <div class="phase-body">
+            <h3>Herramientas de desarrollo</h3>
+            <p>Claude Code, OpenCode, Cursor. midudev tiene cursos prácticos desde cero para cada una. Elige una y domínala antes de saltar a otra.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">3</div>
+          <div class="phase-body">
+            <h3>Modelos locales</h3>
+            <p>Ollama para empezar sin fricción, llama.cpp/llama-server para control total. nichonauta explica la configuración con Gemma 4 y ComfyUI.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">4</div>
+          <div class="phase-body">
+            <h3>Hugging Face</h3>
+            <p>Explorar el Hub, cargar modelos con transformers, usar Spaces. Es el "GitHub de la IA": aquí encuentras los pesos de casi todo.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">5</div>
+          <div class="phase-body">
+            <h3>Google AI Studio</h3>
+            <p>Vibe coding: describes una app en lenguaje natural y la despliegas en Cloud Run. Gemini 4 Hydrogen está disponible en el nivel gratuito.</p>
+          </div>
+        </div>
+        <div class="phase">
+          <div class="phase-num">6</div>
+          <div class="phase-body">
+            <h3>Proyectos prácticos</h3>
+            <p>Automatización de contenido con Python, webs monetizables, agentes locales como el GitHub Sentinel de midudev. Aquí consolidas todo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NICHONAUTA -->
+    <section id="nichonauta" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🎥</span> Nichonauta: automatización y monetización con IA</h2>
+        <p class="subtitle">Juan Valadez (Nichonauta) tiene un enfoque eminentemente práctico: crear activos digitales que generen ingresos usando modelos locales y código abierto. Su curso estrella es la referencia en español para pasar de la teoría a una web que factura.</p>
+      </div>
+
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/qQOBlTnqflc"
+                    title="Curso de Creación de Webs con IA — Nichonauta"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div class="video-meta">
+            <span class="video-badge">★ Curso estrella</span>
+            <h3>Curso de Creación de Webs con IA 🚀 Guía COMPLETA para Automatizar y Monetizar</h3>
+            <div class="channel">Nichonauta · 3h 15m · ago 2026</div>
+            <p>Configura llama.cpp con Gemma 4, genera imágenes con ComfyUI y Z-Image Turbo, automatiza la creación masiva de artículos con Python, y despliega en WordPress con SEO y AdSense. Es el puente entre "saber IA" y "ganar dinero con IA".</p>
+            <a href="https://www.youtube.com/watch?v=qQOBlTnqflc" target="_blank" rel="noopener" class="video-link">Ver en YouTube →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-grid">
+        <div class="channel-card">
+          <span class="video-badge">▶ Canal completo</span>
+          <h3 style="font-size:1.125rem;color:var(--text);">Nichonauta — Todo el canal</h3>
+          <p style="color:var(--text-2);font-size:0.875rem;line-height:1.6;flex:1;">Cursos largos (3-5h) sobre monetización de YouTube con IA, automatización con Python, ComfyUI, Qwen 3 TTS y creación de webs que generan ingresos. Enfoque 100% práctico, sin teoría innecesaria.</p>
+          <a href="https://www.youtube.com/@Nichonauta" target="_blank" rel="noopener" class="video-link">Visitar canal →</a>
+        </div>
+      </div>
+
+      <div class="subheading">Índice de capítulos del curso de webs con IA</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Capítulo</th><th>Minuto</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Introducción a la creación de webs con IA</td><td class="mono text-accent">00:00:00</td></tr>
+            <tr><td>Configuración de modelos con llama.cpp y Gemma 4</td><td class="mono text-accent">00:02:10</td></tr>
+            <tr><td>Generación de imágenes con ComfyUI y Z-Image Turbo</td><td class="mono text-accent">00:06:03</td></tr>
+            <tr><td>Automatización de workflows y edición de JSON</td><td class="mono text-accent">00:31:15</td></tr>
+            <tr><td>Estrategias de nicho y contenido evergreen</td><td class="mono text-accent">00:44:13</td></tr>
+            <tr><td>Creación masiva de artículos con IA</td><td class="mono text-accent">01:38:15</td></tr>
+            <tr><td>Clasificación semántica y categorización</td><td class="mono text-accent">02:01:32</td></tr>
+            <tr><td>Implementación en WordPress y subida masiva</td><td class="mono text-accent">02:52:52</td></tr>
+            <tr><td>Gestión de hosting, dominios y puesta en marcha</td><td class="mono text-accent">03:15:00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-3);font-size:0.75rem;margin-top:8px;">Fuente: descripción oficial del vídeo en YouTube.</p>
+    </section>
+
+    <!-- MIDUDEV -->
+    <section id="midudev" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">👨‍💻</span> midudev: 14 cursos prácticos de desarrollo con IA</h2>
+        <p class="subtitle">Miguel Ángel Durán (midudev) es la referencia en español para desarrollo web moderno. En febrero de 2026 actualizó su lista de cursos de IA, y la sigue ampliando mes a mes. Su enfoque es "aprender haciendo": cada curso parte de cero y termina con algo funcionando.</p>
+      </div>
+
+      <div class="video-grid">
+        <div class="video-card">
+          <div class="video-embed">
+            <iframe src="https://www.youtube.com/embed/ZZq4TpNgnvg"
+                    title="Curso completo de IA — midudev"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen loading="lazy"></iframe>
+          </div>
+          <div class="video-meta">
+            <span class="video-badge">▶ Punto de partida</span>
+            <h3>Curso completo de IA — Lista actualizada (14 cursos)</h3>
+            <div class="channel">midudev · feb 2026</div>
+            <p>14 cursos desde cero, +25 horas. Cubre Fundamentos de IA (Skills, MCPs, SDD, IA local), Claude Code, OpenCode y Cursor. midudev confirmó que seguirá ampliando el contenido mes a mes.</p>
+            <a href="https://youtu.be/ZZq4TpNgnvg" target="_blank" rel="noopener" class="video-link">Ver en YouTube →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-grid">
+        <div class="channel-card">
+          <span class="video-badge">▶ Canal completo</span>
+          <h3 style="font-size:1.125rem;color:var(--text);">midudev — Todo el canal</h3>
+          <p style="color:var(--text-2);font-size:0.875rem;line-height:1.6;flex:1;">Cursos de desarrollo web moderno y, desde 2026, una lista creciente de cursos de IA. Incluye "Automaticé GitHub con IA local (GitHub Sentinel)", donde construye un agente que usa un modelo local para revisar repos y automatizar flujos.</p>
+          <a href="https://www.youtube.com/@Midudev" target="_blank" rel="noopener" class="video-link">Visitar canal →</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Qué cubre la lista de 14 cursos</div>
+        <ul class="check-list">
+          <li>Fundamentos de IA: Skills, MCPs, SDD</li>
+          <li>IA local (Ollama + Open WebUI)</li>
+          <li>Claude Code desde cero</li>
+          <li>OpenCode: agente de código open-source</li>
+          <li>Cursor: el IDE con IA integrada</li>
+          <li>Docker para IA (Ollama, MCP de Docker)</li>
+          <li>Despliegue en Vercel con Dockerfile</li>
+        </ul>
+        <p style="color:var(--text-3);font-size:0.75rem;margin-top:14px;">Fuente: hilo de midudev en Threads (feb 2026) y su Substack.</p>
+      </div>
+    </section>
+
+    <!-- HUGGING FACE -->
+    <section id="huggingface" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🤗</span> Hugging Face: el "GitHub de la IA"</h2>
+        <p class="subtitle">Hugging Face es la plataforma central donde la comunidad publica, aloja y comparte modelos de código abierto, datasets y aplicaciones interactivas. Si quieres usar un modelo (Llama, Gemma, Qwen, Stable Diffusion…), los pesos casi siempre están aquí.</p>
+      </div>
+
+      <div class="grid grid-3" style="margin-bottom:24px;">
+        <div class="card">
+          <div class="card-title">Models</div>
+          <div class="card-body">Pesos descargables de LLMs, modelos de visión, audio y difusión. Puedes filtrar por tarea, idioma y licencia.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Datasets</div>
+          <div class="card-body">Datos para entrenar o evaluar. Desde corpus de texto masivos hasta datasets especializados de código o ciencia.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Spaces</div>
+          <div class="card-body">Demos interactivas alojadas con GPUs gratuitas o de pago. Prueba un modelo en el navegador sin instalar nada.</div>
+        </div>
+      </div>
+
+      <div class="subheading">Ejemplo: análisis de sentimiento en español con transformers</div>
+      <p style="color:var(--text-2);font-size:0.875rem;margin-bottom:6px;">El flujo mínimo: instalas la librería, cargas un pipeline y le pasas texto. El modelo se descarga automáticamente del Hub.</p>
+      <div class="code-wrap">
+        <div class="code-block"><code>from transformers import pipeline
+
+clasificador = pipeline(
+    "sentiment-analysis",
+    model="finiteautomata/beto-sentiment-analysis"  # Modelo entrenado en español
+)
+
+resultado = clasificador("Me encanta aprender IA desde cero")
+print(resultado)
+# [{'label': 'POS', 'score': 0.99}]</code></div>
+        <button class="copy-btn" data-copy>Copia</button>
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <div class="card-title">Modelos modernos que puedes encontrar en el Hub (dic. 2026)</div>
+        <ul class="check-list">
+          <li><strong>SmolLM3-3B</strong>: SLM con "think mode" que genera una traza de razonamiento dentro de etiquetas <code>&lt;think&gt;</code>.</li>
+          <li><strong>Gemma 4</strong>: multimodal, con variantes Dense y MoE.</li>
+          <li><strong>Qwen4-35B-A3B</strong>: MoE open-weight (Apache-2.0) que corre en una sola GPU de consumo.</li>
+          <li><strong>GLM-5.4</strong>: ~750B parámetros con arquitectura Loop Transformer.</li>
+        </ul>
+        <p style="color:var(--text-3);font-size:0.75rem;margin-top:14px;">Enlace al Hub: <a href="https://huggingface.co/models" target="_blank" rel="noopener" class="text-accent">huggingface.co/models</a></p>
+      </div>
+    </section>
+
+    <!-- OLLAMA -->
+    <section id="ollama" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">💻</span> Modelos locales con Ollama: tu propio ChatGPT privado</h2>
+        <p class="subtitle">Ollama es la forma más sencilla de ejecutar LLMs en tu máquina. Un comando descarga el modelo (ya cuantizado en Q4_K_M), otro lo sirve con una API compatible con OpenAI. Sin CUDA, sin entornos de Python, sin fricción.</p>
+      </div>
+
+      <div class="subheading">Ranking de los mejores modelos locales (diciembre 2026)</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Modelo</th>
+              <th>Score</th>
+              <th>Descarga</th>
+              <th>Contexto</th>
+              <th>Hardware mínimo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Ornith-1.5-397B</strong></td><td class="mono text-accent">63</td><td>242 GB</td><td>256K</td><td style="color:var(--text-3);font-size:0.75rem;">4× 80GB GPUs o 512GB Mac</td></tr>
+            <tr><td><strong>Qwen3.8-Flash-Next</strong></td><td class="mono text-accent">59.7</td><td>120 GB</td><td>256K</td><td style="color:var(--text-3);font-size:0.75rem;">2× 80GB GPUs o 192GB Mac</td></tr>
+            <tr><td><strong>Qwen4-35B-A3B</strong></td><td class="mono text-accent">57.7</td><td>36 GB</td><td>1M</td><td style="color:var(--text-3);font-size:0.75rem;">48GB GPU o 64GB Mac</td></tr>
+            <tr><td><strong>Inkling 2 Mini</strong></td><td class="mono text-accent">57.1</td><td>19 GB</td><td>1M</td><td style="color:var(--text-3);font-size:0.75rem;">24GB GPU o 32GB Mac</td></tr>
+            <tr><td><strong>Qwen3.8-27B</strong></td><td class="mono text-accent">53.6</td><td>18 GB</td><td>256K</td><td style="color:var(--text-3);font-size:0.75rem;">24GB GPU o 32GB Mac</td></tr>
+            <tr><td><strong>Ternary Bonsai 2 27B</strong></td><td class="mono text-accent">45.7</td><td>8.3 GB</td><td>256K</td><td style="color:var(--text-3);font-size:0.75rem;">12GB GPU o 16GB Mac</td></tr>
+            <tr><td><strong>Gemma 4 31B</strong></td><td class="mono text-accent">44.9</td><td>19 GB</td><td>256K</td><td style="color:var(--text-3);font-size:0.75rem;">24GB GPU o 32GB Mac</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-3);font-size:0.75rem;margin-top:8px;">Datos de BenchLM (15 dic. 2026), solo modelos open-weight con build local en Ollama.</p>
+
+      <div class="subheading">Guía rápida por hardware</div>
+      <div class="grid grid-3">
+        <div class="card">
+          <div class="card-title">GPU 24 GB</div>
+          <div class="card-body"><strong>Inkling 2 Mini (57.1)</strong><br>19 GB, 1M de contexto. El mejor equilibrio calidad/tamaño para una sola tarjeta.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">GPU 8 GB</div>
+          <div class="card-body"><strong>LFM2.5-8B-A1B (35.8)</strong><br>La opción más solvente para equipos modestos. Respuestas rápidas, calidad aceptable.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">GPU 48 GB+</div>
+          <div class="card-body"><strong>Qwen4-35B-A3B (57.7)</strong><br>MoE de 35B totales con solo ~3B activos. Contexto de 1M. Corre en 48GB.</div>
+        </div>
+      </div>
+
+      <div class="subheading">Llamar a Ollama desde React (API compatible con OpenAI)</div>
+      <div class="code-wrap">
+        <div class="code-block"><code>const response = await fetch("http://localhost:11434/v1/chat/completions", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    model: "qwen3.8:27b",
+    messages: [{ role: "user", content: "Explícame qué es un LLM en una frase" }]
+  })
+});
+const data = await response.json();
+console.log(data.choices[0].message.content);</code></div>
+        <button class="copy-btn" data-copy>Copia</button>
+      </div>
+    </section>
+
+    <!-- LLAMA.CPP -->
+    <section id="llamacpp" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">⚙️</span> llama.cpp y llama-server: el motor de la IA local</h2>
+        <p class="subtitle">Ollama es cómodo, pero por debajo late llama.cpp. Si quieres control total sobre la cuantización, el offload de GPU y la exposición de una API REST, llama-server es tu herramienta. Es un proyecto en C/C++ sin dependencias, optimizado para Apple Silicon, x86 y CUDA/HIP/Vulkan.</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">llama.cpp</div>
+          <div class="card-body">El motor de inferencia. Implementación en C/C++ que prioriza rendimiento y portabilidad. Soporta cuantización de 1.5 a 8 bits, backends para NVIDIA, AMD, Vulkan, Metal y SYCL, e inferencia híbrida CPU+GPU.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">llama-server</div>
+          <div class="card-body">Expone una API REST compatible con OpenAI y una interfaz web básica. Un solo comando levanta el servidor; luego puedes llamarlo desde React, Python o curl como si fuera la API de OpenAI.</div>
+        </div>
+      </div>
+
+      <div class="subheading">Inicio rápido</div>
+      <div class="code-wrap">
+        <div class="code-block"><code># Opción A: descargar y servir directamente desde Hugging Face
+llama-server -hf ggml-org/Qwen3.5-0.8B-GGUF
+
+# Opción B: usar un archivo GGUF local
+llama-server -m /ruta/a/tu_modelo.gguf --port 8080 -c 4096
+
+# La API queda en http://localhost:8080/v1/chat/completions
+# La interfaz web, en http://localhost:8080</code></div>
+        <button class="copy-btn" data-copy>Copia</button>
+      </div>
+      <p style="color:var(--text-3);font-size:0.75rem;margin-top:8px;">Repositorio oficial: <a href="https://github.com/ggml-org/llama.cpp" target="_blank" rel="noopener" class="text-accent">github.com/ggml-org/llama.cpp</a>. Documentación de llama-server en la wiki de Arch Linux y la guía de Aquanode (2026).</p>
+    </section>
+
+    <!-- GOOGLE AI STUDIO -->
+    <section id="google-ai-studio" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">☁️</span> Google AI Studio: vibe coding y despliegue en un clic</h2>
+        <p class="subtitle">Google AI Studio es un entorno para prototipar aplicaciones con IA usando lenguaje natural. Describes lo que quieres, Gemini genera el código de frontend y backend, y puedes desplegar en Cloud Run sin salir de la interfaz.</p>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Modelos Gemini disponibles (diciembre 2026)</div>
+        <div class="grid grid-2">
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.875rem;margin-bottom:6px;">Gemini 4 Hydrogen</div>
+            <div class="card-body">Inteligencia de vanguardia para todos. Disponible en el nivel gratuito. Optimizado para coding y flujos agénticos.</div>
+          </div>
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.875rem;margin-bottom:6px;">Gemini 3.7 Flash</div>
+            <div class="card-body">El "workhorse" para coding y agentes. Rápido, fiable y con mejoras en ingeniería de software.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subheading">Flujo de trabajo (vibe coding)</div>
+      <ol style="color:var(--text-2);font-size:0.875rem;line-height:1.8;padding-left:20px;">
+        <li>Describe la app en lenguaje natural: <em class="text-accent">"App de tareas pendientes colaborativa con autenticación de Google y Firestore"</em>.</li>
+        <li>AI Studio configura el backend (Firestore, Firebase Auth) y escribe el código de frontend y base de datos.</li>
+        <li>Pruebas en la vista previa interactiva. Puedes usar el <strong style="color:var(--text)">Annotation Mode</strong> para dibujar sobre la app y pedir cambios visuales.</li>
+        <li>Despliegas en Cloud Run con un solo clic. El nivel inicial permite publicar hasta 2 apps full-stack sin coste.</li>
+      </ol>
+      <p style="color:var(--text-3);font-size:0.75rem;margin-top:16px;">Enlace: <a href="https://aistudio.google.com" target="_blank" rel="noopener" class="text-accent">aistudio.google.com</a> · Documentación: <a href="https://ai.google.dev" target="_blank" rel="noopener" class="text-accent">ai.google.dev</a></p>
+    </section>
+
+    <!-- AGENTES -->
+    <section id="agentes" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🤖</span> Agentes de IA: de "generar texto" a "ejecutar tareas"</h2>
+        <p class="subtitle">Un agente no se limita a responder: persigue un objetivo a través de acciones. Descompone el problema, llama a herramientas, observa resultados y ajusta su plan. La diferencia entre un chatbot y un agente es la misma que entre sugerirte un vuelo y reservarlo por ti.</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">Autonomía orientada a objetivos</div>
+          <div class="card-body">Toma iniciativa y actúa de forma proactiva sin instrucciones paso a paso.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Razonamiento y planificación</div>
+          <div class="card-body">Descompone tareas complejas en subtareas y decide el orden.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Uso de herramientas (Tool Use)</div>
+          <div class="card-body">Llama a APIs, ejecuta código, busca en la web o consulta bases de datos.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ciclo ReAct</div>
+          <div class="card-body">Razonar → Actuar → Observar. El bucle se repite hasta cumplir el objetivo.</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="card-title">Ejemplo real: GitHub Sentinel (midudev)</div>
+        <div class="card-body">El vídeo "Automaticé GitHub con IA local" construye un agente que usa un modelo local para revisar repositorios y automatizar flujos de trabajo. Es la demostración práctica de cómo un LLM local, conectado a herramientas, deja de ser un chat y se convierte en un trabajador autónomo.</div>
+      </div>
+
+      <div class="subheading">Frameworks para construir agentes (2026)</div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Framework</th><th>Fuerte en</th></tr></thead>
+          <tbody>
+            <tr><td><strong>LangChain / LangGraph</strong></td><td>Integración flexible de herramientas y flujos con estado. Ideal cuando necesitas auditar cada paso del razonamiento.</td></tr>
+            <tr><td><strong>CrewAI</strong></td><td>Coordinación multi-agente eficiente (patrón manager-worker). Mejor rendimiento global en evaluaciones comparativas (52% score normalizado).</td></tr>
+            <tr><td><strong>AutoGen</strong></td><td>Re-planificación adaptativa. Útil cuando el entorno cambia y el agente debe replantear su estrategia sobre la marcha.</td></tr>
+            <tr><td><strong>LlamaIndex</strong></td><td>Especializado en RAG (Retrieval-Augmented Generation) y conexión con fuentes de datos complejas.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-3);font-size:0.75rem;margin-top:8px;">Fuente: encuesta de Agentic AI (ACM, jun 2026) y evaluación comparativa de frameworks (IEEE, abr 2026).</p>
+    </section>
+
+    <!-- MCP -->
+    <section id="mcp" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🔌</span> MCP (Model Context Protocol): el "USB-C" de las herramientas de IA</h2>
+        <p class="subtitle">MCP es un protocolo de código abierto, creado por Anthropic, que estandariza cómo las aplicaciones de IA se conectan a herramientas y fuentes de datos externas. Antes, cada integración (IA ↔ GitHub, IA ↔ base de datos) era a medida. Con MCP, cualquier modelo puede usar cualquier herramienta a través de un conector común.</p>
+      </div>
+
+      <div class="subheading">Arquitectura Host-Cliente-Servidor</div>
+      <div class="grid grid-3" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">MCP Host</div>
+          <div class="card-body">La aplicación de IA que coordina todo: Claude, VS Code, Cursor, Gemini CLI.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">MCP Client</div>
+          <div class="card-body">Componente dentro del Host que mantiene la conexión con un servidor. Un Host crea un cliente por cada servidor.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">MCP Server</div>
+          <div class="card-body">Programa que expone las capacidades de un servicio: GitHub, Google Cloud, sistema de archivos local.</div>
+        </div>
+      </div>
+
+      <div class="subheading">Qué puede exponer un servidor MCP</div>
+      <div class="grid grid-3" style="margin-bottom:20px;">
+        <div class="card" style="background:var(--bg-2);">
+          <div style="color:var(--accent);font-family:var(--font-mono);font-size:0.75rem;font-weight:600;margin-bottom:6px;">Tools</div>
+          <div class="card-body" style="font-size:0.8125rem;">Funciones que la IA puede ejecutar (crear_issue, enviar_email).</div>
+        </div>
+        <div class="card" style="background:var(--bg-2);">
+          <div style="color:var(--accent);font-family:var(--font-mono);font-size:0.75rem;font-weight:600;margin-bottom:6px;">Resources</div>
+          <div class="card-body" style="font-size:0.8125rem;">Datos que la IA puede leer (un archivo, una entrada de base de datos).</div>
+        </div>
+        <div class="card" style="background:var(--bg-2);">
+          <div style="color:var(--accent);font-family:var(--font-mono);font-size:0.75rem;font-weight:600;margin-bottom:6px;">Prompts</div>
+          <div class="card-body" style="font-size:0.8125rem;">Plantillas de prompts predefinidas que la IA puede usar.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">En la práctica (2026)</div>
+        <div class="card-body">Google Cloud ofrece servidores MCP remotos para BigQuery, Compute Engine y otros servicios, con gobernanza y seguridad integradas. Herramientas como <strong>Claude Code, Cursor y VS Code</strong> ya son hosts MCP: pueden conectarse a estos servidores y usar sus herramientas de forma estandarizada. midudev cubre MCP en sus cursos de fundamentos y en el de OpenCode.</div>
+      </div>
+    </section>
+
+    <!-- SKILLS -->
+    <section id="skills" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🧩</span> Skills: "recetas" para que los agentes sean expertos</h2>
+        <p class="subtitle">Un Skill es un paquete modular de conocimiento procedimental que se inyecta a un agente en el momento de la inferencia. No le da nuevas herramientas ni datos: le especifica cómo combinar lo que ya tiene para lograr un resultado concreto. La analogía más clara es la de una receta de cocina.</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">¿Por qué importan?</div>
+          <div class="card-body">Los agentes son buenos en tareas generales, pero luchan en flujos especializados. Los Skills proporcionan conocimiento procedimental reutilizable que se carga solo cuando se necesita, sin reentrenar el modelo.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cómo funcionan sobre MCP</div>
+          <div class="card-body">La extensión Skills permite que los servidores MCP expongan instrucciones de flujo de trabajo y archivos de soporte. El cliente descubre los skills disponibles, lee su metadata y carga el contenido solo cuando lo necesita, manteniendo el contexto bajo.</div>
+        </div>
+      </div>
+
+      <div class="subheading">Estructura de un Skill</div>
+      <div class="code-wrap">
+        <div class="code-block"><code>mi-skill/
+├── SKILL.md          # Instrucciones y metadata (nombre, descripción)
+├── references/       # Material de soporte (esquemas, plantillas, flujos de auth)
+└── ...               # Archivos opcionales</code></div>
+        <button class="copy-btn" data-copy>Copia</button>
+      </div>
+      <p style="color:var(--text-2);font-size:0.875rem;margin-top:8px;">El archivo <code>SKILL.md</code> contiene las instrucciones. Los skills son <strong style="color:var(--text)">portables</strong>: se pueden compartir y reutilizar entre agentes, y se integran con MCP para acceder a las herramientas que necesitan. Claude y Claude Code ya soportan "Skills over MCP" en beta, cargando el skill solo cuando es necesario.</p>
+    </section>
+
+    <!-- PROMPTS -->
+    <section id="prompts" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">✍️</span> Diseño de Prompts: la "Anatomía" de una instrucción efectiva</h2>
+        <p class="subtitle">Un análisis estructurado de la literatura científica identifica ocho componentes fundamentales que, aplicados sistemáticamente, pueden mejorar la precisión de las respuestas hasta en un 57%. La regla de oro: el alcance ajustado gana al prompt "hazlo todo".</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:20px;">
+        <div class="prompt-card">
+          <h4>1. Rol / Persona</h4>
+          <div class="desc">Le dice a la IA quién debe ser.</div>
+          <div class="example">"Actúa como un editor senior de una editorial científica."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>2. Contexto</h4>
+          <div class="desc">Información de fondo necesaria.</div>
+          <div class="example">"Estoy preparando la introducción de un artículo sobre cambio climático para una audiencia no especializada."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>3. Especificidad</h4>
+          <div class="desc">Instrucciones claras y detalladas.</div>
+          <div class="example">"Enfócate en los últimos 5 años y cita al menos tres estudios relevantes."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>4. Estructura</h4>
+          <div class="desc">Orden lógico de las instrucciones.</div>
+          <div class="example">"Primero, resume el problema. Segundo, explica por qué es importante. Tercero, menciona soluciones."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>5. Ejemplos (Few-shot)</h4>
+          <div class="desc">Mostrar un ejemplo del resultado esperado.</div>
+          <div class="example">"Aquí tienes un ejemplo: 'El cambio climático representa uno de los mayores desafíos...'"</div>
+        </div>
+        <div class="prompt-card">
+          <h4>6. Descomposición</h4>
+          <div class="desc">Dividir una tarea compleja en pasos.</div>
+          <div class="example">"Paso 1: Identifica los gases. Paso 2: Explica su impacto."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>7. Formato de salida</h4>
+          <div class="desc">Cómo debe presentarse la respuesta.</div>
+          <div class="example">"Devuelve una lista numerada, máximo 150 palabras por punto."</div>
+        </div>
+        <div class="prompt-card">
+          <h4>8. Iteración</h4>
+          <div class="desc">Refinar el prompt según la respuesta.</div>
+          <div class="example">"El segundo punto es demasiado técnico. Reescríbelo para una audiencia general."</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Técnicas avanzadas</div>
+        <div class="grid grid-2" style="margin-top:10px;">
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.8125rem;margin-bottom:4px;">Zero-shot vs Few-shot</div>
+            <div class="card-body" style="font-size:0.8125rem;">Pedir la tarea directamente vs. dar ejemplos previos. Few-shot suele mejorar la consistencia en tareas de formato.</div>
+          </div>
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.8125rem;margin-bottom:4px;">Chain-of-Thought (CoT)</div>
+            <div class="card-body" style="font-size:0.8125rem;">Pedir a la IA que "piense paso a paso" antes de la respuesta final. Útil para razonamiento y matemáticas.</div>
+          </div>
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.8125rem;margin-bottom:4px;">Self-criticism</div>
+            <div class="card-body" style="font-size:0.8125rem;">Pedir a la IA que revise y critique su propia respuesta para mejorarla.</div>
+          </div>
+          <div class="card" style="background:var(--bg-2);">
+            <div style="color:var(--accent-bright);font-weight:600;font-size:0.8125rem;margin-bottom:4px;">Prompt chaining</div>
+            <div class="card-body" style="font-size:0.8125rem;">Encadenar varios prompts enfocados en lugar de uno monolítico. Reduce la superficialidad y mejora la profundidad.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QWEN Y GLM -->
+    <section id="modelos-frontera" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🚀</span> Qwen (Alibaba) y GLM (Zhipu AI): los modelos que dominan 2026</h2>
+        <p class="subtitle">Qwen y GLM son las dos familias chinas que más han empujado el ecosistema open-weight y de API en 2026. Sus flagships compiten de tú a tú, pero sus estrategias son distintas: Qwen apuesta por la eficiencia MoE y los pesos abiertos; GLM, por una arquitectura innovadora (Loop Transformer) y el "Coding Generalizado".</p>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th class="accent-col">Qwen4-Max</th>
+              <th class="accent-col">GLM-5.4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="color:var(--text-3)">Desarrollador</td><td>Alibaba Qwen</td><td>Z.ai (Zhipu AI)</td></tr>
+            <tr><td style="color:var(--text-3)">Arquitectura</td><td>Sparse MoE, 2.4T backbone, <strong>71B activos</strong></td><td>Loop Transformer, ~750B, <strong>28 capas × 2 pasadas</strong></td></tr>
+            <tr><td style="color:var(--text-3)">Contexto</td><td>1M</td><td>1M</td></tr>
+            <tr><td style="color:var(--text-3)">Precio API (in/out)</td><td>$1.50 / $4.50</td><td>$1.40 / $4.40</td></tr>
+            <tr><td style="color:var(--text-3)">AA Intelligence Index</td><td>43</td><td>42</td></tr>
+            <tr><td style="color:var(--text-3)">Pesos abiertos</td><td>No (pero Qwen4-35B-A3B sí, Apache-2.0)</td><td>No</td></tr>
+            <tr><td style="color:var(--text-3)">Diferenciador</td><td>Eficiencia MoE; familia con opción open-weight que corre en una GPU de consumo.</td><td>"Coding Generalizado": genera código, vídeo, juegos y modelos 3D. Reutiliza capas en bucle.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:var(--text-3);font-size:0.75rem;margin:12px 0;">Fuente: comparativa Qwen4 vs GLM-5.4 (glm5.app, dic. 2026). Ambos puntúan de forma casi idéntica en el índice AA; la elección depende de si necesitas pesos abiertos (Qwen4-35B-A3B) o el enfoque de coding generalizado de GLM.</p>
+
+      <div class="card">
+        <div class="card-title">Otros modelos ligeros de la familia</div>
+        <ul class="check-list">
+          <li><strong>Qwen4-35B-A3B</strong>: open-weight Apache-2.0, MoE de 35B totales con ~3B activos. Corre en una GPU de consumo y cuesta $0.06/$0.36 por millón de tokens.</li>
+          <li><strong>GLM-5.3-Flash</strong>: 320B totales, 18B activos. Arquitectura híbrida de atención lineal y dispersa. Puntuación AA de 57, empatando con Claude Opus 4.8.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- CUANTIZACIÓN -->
+    <section id="cuantizacion" class="section reveal">
+      <div class="section-header">
+        <h2><span class="emoji">🧠</span> Cuantización y MoE: por qué los modelos "caben" en tu GPU</h2>
+        <p class="subtitle">Los nombres de los modelos (Q4_K_M, ternario, MoE) no son ruido: describen cómo se comprimen los pesos y cómo se activa la computación. Entender esto te permite elegir el modelo adecuado para tu hardware sin sacrificar calidad innecesariamente.</p>
+      </div>
+
+      <div class="grid grid-2" style="margin-bottom:20px;">
+        <div class="card">
+          <div class="card-title">Cuantización (K-Quant, GSQ, ternaria)</div>
+          <div class="card-body">
+            <p style="margin-bottom:12px;">Reducir la precisión de los pesos (de 16 bits a 4, 3 o incluso ~1.5 bits) para que el modelo ocupe menos memoria y sea más rápido, a cambio de una pequeña pérdida de calidad.</p>
+            <ul class="check-list" style="font-size:0.8125rem;">
+              <li><strong>Q4_K_M</strong>: cuantización mixta de 4 bits. Formato por defecto en la mayoría de builds de Ollama: ~0.6 GB por cada mil millones de parámetros.</li>
+              <li><strong>GSQ (Gumbel-Softmax Quantization)</strong>: método post-entrenamiento que aprende las asignaciones de cuadrícula y las escalas por grupo mediante una relajación de Gumbel-Softmax. Compatible con kernels INT y GGUF K-Quant. Refina checkpoints existentes para que corran sin cambios en llama.cpp u Ollama.</li>
+              <li><strong>Ternaria</strong>: cuantización extrema (~1.5-2 bits). Los pesos se limitan a tres valores. En llama.cpp existen formatos como <code>TQ1_0</code> y <code>TQ2_0</code>. El modelo <strong>Ternary Bonsai 2 27B</strong> (8.3 GB) es un ejemplo real.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">MoE (Mixture of Experts)</div>
+          <div class="card-body">
+            <p style="margin-bottom:12px;">En lugar de activar todos los parámetros para cada token, se activa solo un subconjunto de "expertos". Esto permite modelos con una capacidad total enorme (35B, 2.4T…) pero con una fracción activa muy pequeña (3B, 71B…), reduciendo el coste computacional.</p>
+            <ul class="check-list" style="font-size:0.8125rem;">
+              <li><strong>Qwen4-35B-A3B</strong>: 35B totales, ~3B activos. Corre en una GPU de consumo.</li>
+              <li><strong>Qwen4-Max</strong>: 2.4T totales, 71B activos. El buque insignia de Alibaba.</li>
+              <li><strong>GLM-5.3-Flash</strong>: 320B totales, 18B activos. MoE con atención híbrida lineal/dispersa.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Modelos "Swift" (finetuneados para eficiencia)</div>
+        <div class="card-body">"Swift" no es una arquitectura, sino una familia de modelos <strong>finetuneados</strong> (ajustados finamente) para ser más eficientes en tareas agénticas y de razonamiento. El objetivo es generar trazas de razonamiento más cortas (gastando menos tokens) sin perder precisión. Por ejemplo, <strong>Swift 1.5 Qwen3.8-27B</strong> utiliza un 58.5% menos de tokens de "pensamiento" y logra una aceleración de 9.18x en algunas tareas. También existen finetunes como <strong>Qwen2.5-Coder-7B-Swift-Lm</strong>, optimizado para desarrollo en Swift con QLoRA.</div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <p>"De 0 a AI" — Guía construida con información verificada a diciembre de 2026. Los enlaces a vídeos, documentación y rankings apuntan a fuentes públicas. Si algo cambia (y en IA cambia rápido), la estructura de esta página sigue siendo válida: fundamentos → herramientas → modelos locales → agentes → producción.</p>
+    </footer>
+  </main>
+</div>
+
+<!-- ============ BOTÓN FLOTANTE ============ -->
+<button class="fab" id="openModal" aria-label="Contribuir">
+  <span class="fab-icon">💡</span>
+  <span class="label">Contribuir</span>
+</button>
+
+<!-- ============ MODAL DE CONTRIBUCIÓN ============ -->
+<div class="modal" id="contributeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <div class="modal-header">
+      <div>
+        <h2 id="modalTitle">💡 Contribuir a De 0 a AI</h2>
+        <p>¿Falta un vídeo, un modelo o un enlace? ¿Has visto un error? Cuéntanoslo y lo añadimos.</p>
+      </div>
+      <button class="modal-close" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body">
+
+      <div class="form-field">
+        <label for="contribSection">Sección donde quieres aportar</label>
+        <select id="contribSection">
+          <option value="Roadmap">🧭 Ruta de Aprendizaje</option>
+          <option value="Nichonauta">🎥 Nichonauta</option>
+          <option value="midudev">👨‍💻 midudev</option>
+          <option value="Hugging Face">🤗 Hugging Face</option>
+          <option value="Ollama">💻 Modelos Locales (Ollama)</option>
+          <option value="llama.cpp">⚙️ llama.cpp / llama-server</option>
+          <option value="Google AI Studio">☁️ Google AI Studio</option>
+          <option value="Agentes">🤖 Agentes de IA</option>
+          <option value="MCP">🔌 MCP</option>
+          <option value="Skills">🧩 Skills</option>
+          <option value="Prompts">✍️ Diseño de Prompts</option>
+          <option value="Qwen y GLM">🚀 Qwen y GLM</option>
+          <option value="Cuantización">🧠 Cuantización y MoE</option>
+          <option value="Otra">✨ Otra / General</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="contribType">Tipo de aportación</label>
+        <select id="contribType">
+          <option value="Sugerencia">💡 Sugerencia</option>
+          <option value="Corrección">🔧 Corrección</option>
+          <option value="Nuevo recurso o vídeo">📚 Nuevo recurso o vídeo</option>
+          <option value="Nuevo modelo">🤖 Nuevo modelo</option>
+          <option value="Otro">📝 Otro</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="contribTitle">Título <span class="optional">(opcional)</span></label>
+        <input id="contribTitle" type="text" placeholder="Ej.: Añadir curso de X sobre agentes">
+      </div>
+
+      <div class="form-field">
+        <label for="contribContent">Solución / descripción</label>
+        <textarea id="contribContent" rows="4" placeholder="Explica qué quieres aportar: enlace, vídeo, modelo, corrección… Cuanto más concreto, mejor."></textarea>
+      </div>
+
+      <div class="form-field">
+        <label for="contribVideo">URL del vídeo de YouTube <span class="optional">(opcional)</span></label>
+        <input id="contribVideo" type="url" placeholder="https://www.youtube.com/watch?v=...">
+      </div>
+
+      <div class="modal-actions">
+        <a id="contribGithub" href="#" target="_blank" rel="noopener" class="btn btn-github btn-full">
+          🐙 Abrir issue en GitHub
+        </a>
+        <div class="row">
+          <a id="contribEmail" href="#" class="btn btn-secondary btn-full">
+            ✉️ Enviar por email
+          </a>
+          <button id="contribCopy" type="button" class="btn btn-secondary btn-full">
+            📋 Copiar
+          </button>
+        </div>
+      </div>
+
+      <p class="modal-footer-note">Los enlaces se construyen automáticamente con lo que escribas arriba. Si el vídeo es de YouTube, se extrae el ID y se incluye en el issue.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN — cambia estos datos antes de publicar
+   ============================================================ */
+const GITHUB_REPO = 'https://github.com/tu-usuario/de-0-a-ai';
+const CONTACT_EMAIL = 'hola@de0aai.dev';
+
+/* ============================================================
+   1. MENÚ MÓVIL
+   ============================================================ */
+const menuToggle = document.getElementById('menuToggle');
+const navLinks = document.getElementById('navLinks');
+menuToggle.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a => {
+  a.addEventListener('click', () => navLinks.classList.remove('open'));
+});
+
+/* ============================================================
+   2. SIDEBAR ACTIVO CON IntersectionObserver
+   ============================================================ */
+const sections = document.querySelectorAll('section[id]');
+const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      sidebarLinks.forEach(link => {
+        link.classList.toggle('active', link.getAttribute('href') === '#' + id);
+      });
+    }
+  });
+}, { rootMargin: '-30% 0px -60% 0px' });
+
+sections.forEach(s => observer.observe(s));
+
+/* ============================================================
+   3. REVEAL ANIMATION
+   ============================================================ */
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      revealObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
+
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ============================================================
+   4. BOTONES DE COPIAR CÓDIGO
+   ============================================================ */
+document.querySelectorAll('[data-copy]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const codeEl = btn.previousElementSibling.querySelector('code');
+    const code = codeEl ? codeEl.textContent : '';
+    navigator.clipboard.writeText(code).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    });
+  });
+});
+
+/* ============================================================
+   5. MODAL CONTRIBUIR
+   ============================================================ */
+const modal = document.getElementById('contributeModal');
+const openBtn = document.getElementById('openModal');
+
+function openModal() {
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+openBtn.addEventListener('click', openModal);
+modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+});
+
+/* ============================================================
+   6. FORMULARIO — URLs dinámicas
+   ============================================================ */
+const sectionSelect = document.getElementById('contribSection');
+const typeSelect = document.getElementById('contribType');
+const titleInput = document.getElementById('contribTitle');
+const contentInput = document.getElementById('contribContent');
+const videoInput = document.getElementById('contribVideo');
+const ghBtn = document.getElementById('contribGithub');
+const mailBtn = document.getElementById('contribEmail');
+const copyBtn = document.getElementById('contribCopy');
+
+/* Extrae el ID de un vídeo de YouTube a partir de su URL */
+function getYouTubeId(url) {
+  if (!url) return null;
+  const patterns = [
+    /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/,
+    /^([A-Za-z0-9_-]{11})$/,
+  ];
+  for (const p of patterns) {
+    const match = url.match(p);
+    if (match) return match[1];
+  }
+  return null;
+}
+
+function updateLinks() {
+  const section = sectionSelect.value;
+  const type = typeSelect.value;
+  const title = titleInput.value.trim() || 'Contribución sin título';
+  const content = contentInput.value.trim() || 'Sin descripción';
+  const videoUrl = videoInput.value.trim();
+  const videoId = getYouTubeId(videoUrl);
+
+  // GitHub issue
+  const ghTitle = encodeURIComponent(`[${section} · ${type}] ${title}`);
+  let ghBody = `${content}\n\n---\n**Sección:** ${section}\n**Tipo:** ${type}`;
+  if (videoUrl) {
+    ghBody += `\n**Vídeo:** ${videoUrl}`;
+    if (videoId) ghBody += `\n**YouTube ID:** ${videoId}`;
+  }
+  ghBody += `\n**Origen:** botón "Contribuir" de De 0 a AI`;
+  ghBtn.href = `${GITHUB_REPO}/issues/new?title=${encodeURIComponent(ghTitle)}&body=${encodeURIComponent(ghBody)}&labels=contribuci%C3%B3n`;
+
+  // Email
+  const mailSubject = encodeURIComponent(`[De 0 a AI · ${section} · ${type}] ${title}`);
+  let mailBody = `Hola,\n\nQuiero aportar lo siguiente a De 0 a AI:\n\nSección: ${section}\nTipo: ${type}\nTítulo: ${title}\n\n${content}`;
+  if (videoUrl) mailBody += `\n\nVídeo: ${videoUrl}`;
+  mailBody += `\n\n---\nOrigen: botón "Contribuir" de la web`;
+  mailBtn.href = `mailto:${CONTACT_EMAIL}?subject=${mailSubject}&body=${encodeURIComponent(mailBody)}`;
+}
+
+[sectionSelect, typeSelect, titleInput, contentInput, videoInput].forEach(el => {
+  el.addEventListener('input', updateLinks);
+  el.addEventListener('change', updateLinks);
+});
+updateLinks();
+
+copyBtn.addEventListener('click', () => {
+  const section = sectionSelect.value;
+  const type = typeSelect.value;
+  const title = titleInput.value.trim() || 'Contribución sin título';
+  const content = contentInput.value.trim() || 'Sin descripción';
+  const videoUrl = videoInput.value.trim();
+
+  let text = `Sección: ${section}\nTipo: ${type}\nTítulo: ${title}\n\n${content}`;
+  if (videoUrl) text += `\n\nVídeo: ${videoUrl}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = copyBtn.innerHTML;
+    copyBtn.innerHTML = '✓ Copiado';
+    setTimeout(() => { copyBtn.innerHTML = orig; }, 2000);
+  });
+});
+</script>
+</body>
+</html>
